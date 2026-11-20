@@ -6,9 +6,9 @@ spring:
     name: ms-campuslab-report
 
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:3306/bookings_db
-    username: root
-    password: ""
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST:localhost}:3306/bookings_db?createDatabaseIfNotExist=true}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
 
   jpa:
     hibernate:
@@ -20,10 +20,10 @@ spring:
     type: simple
 
   kafka:
-  bootstrap-servers: localhost:9092
-  consumer:
-    auto-offset-reset: earliest
-    
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+
   security:
     oauth2:
       resourceserver:
