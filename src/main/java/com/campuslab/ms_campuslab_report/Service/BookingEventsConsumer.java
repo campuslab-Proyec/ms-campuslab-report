@@ -21,26 +21,17 @@ public class BookingEventsConsumer implements ConsumerSeekAware {
         this.stats = stats;
     }
 
+    /** Al arrancar relee el topic completo (replay) para reconstruir el estado en memoria. */
     @Override
     public void onPartitionsAssigned(Map<TopicPartition, Long> assignments, ConsumerSeekCallback callback) {
         callback.seekToBeginning(assignments.keySet());
     }
 
-    @KafkaListener(topics = "campuslab.bookings.events", groupId = "report-live")
+    @KafkaListener(topics = "campuslab.bookings.events", groupId = "report-live", concurrency = "3")
     public void onEvent(ConsumerRecord<String, String> record) {
-        Map<String, Object> event;
-        try {
-            event = JsonUtil.parse(record.value());
-        } catch (RuntimeException e) {
-            throw new IllegalArgumentException("El evento no es JSON válido: " + e.getMessage());
-        }
-        Object bookingId = event.get("bookingId");
-        Object status = event.get("status");
-        if (bookingId == null || status == null) {
-            throw new IllegalArgumentException("Al evento le falta bookingId o status");
-        }
-        stats.apply(String.valueOf(bookingId), String.valueOf(status));
+        BookingEventDto e = BookingEventDto.fromJson(record.value());
+        stats.apply(e.bookingId(), e.status());
         log.info("[REPORT-LIVE] partition={} offset={} reserva={} estado={} -> totales={}",
-                record.partition(), record.offset(), bookingId, status, stats.countsByStatus());
+                record.partition(), record.offset(), e.bookingId(), e.status(), stats.countsByStatus());
     }
 }
