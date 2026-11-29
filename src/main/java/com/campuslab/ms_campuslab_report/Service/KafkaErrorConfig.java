@@ -1,4 +1,4 @@
-package com.campuslab.ms_campuslab_report.Config;
+package com.campuslab.ms_campuslab_report.Service;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
